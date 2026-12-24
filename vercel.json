@@ -2,8 +2,8 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
   "installCommand": "",
-  "buildCommand": "bash build.sh",
-  "outputDirectory": "output/wwwroot",
+  "buildCommand": "cd Pumpkin-Run && bash build.sh",
+  "outputDirectory": "Pumpkin-Run/output/wwwroot",
   "headers": [
     {
       "source": "/assets/(.*)",

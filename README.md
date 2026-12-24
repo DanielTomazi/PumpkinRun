@@ -76,7 +76,7 @@ The game opens at http://localhost:5203 and reloads when you change the code.
 
 ## Deploying to Vercel
 
-Import the repository and set **Root Directory** to `Pumpkin-Run`. The settings in `vercel.json` do the rest: `build.sh` installs the .NET SDK on the build machine and publishes a static site.
+Import the repository and keep **Root Directory** at the repository root (the default). The settings in `vercel.json` do the rest: `build.sh` installs the .NET SDK on the build machine and publishes a static site.
 
 ## Project structure
 
