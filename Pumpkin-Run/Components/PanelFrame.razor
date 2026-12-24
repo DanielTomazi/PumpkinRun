@@ -1,0 +1,17 @@
+<div class="overlay dim">
+    <section class="panel" role="dialog" aria-modal="true" aria-label="@Title">
+        <header>
+            <h2>@Title</h2>
+            @Extra
+            <button class="btn" @onclick="OnClose">Fechar</button>
+        </header>
+        @ChildContent
+    </section>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public string Title { get; set; } = "";
+    [Parameter] public RenderFragment? Extra { get; set; }
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+    [Parameter] public EventCallback OnClose { get; set; }
+}

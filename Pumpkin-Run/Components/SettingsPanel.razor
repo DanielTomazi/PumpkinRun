@@ -1,0 +1,15 @@
+<PanelFrame Title="Ajustes" OnClose="OnClose">
+    <label class="field">Música <input type="range" min="0" max="1" step="0.05" @bind="Save.MusicVolume" @bind:event="oninput" @bind:after="Changed"></label>
+    <label class="field">Efeitos <input type="range" min="0" max="1" step="0.05" @bind="Save.EffectsVolume" @bind:event="oninput" @bind:after="Changed"></label>
+    <label class="field">Sem som <input type="checkbox" @bind="Save.Muted" @bind:after="Changed"></label>
+    <label class="field">Tremor de tela <input type="checkbox" @bind="Save.ScreenShake" @bind:after="Changed"></label>
+    <label class="field">Vibração no celular <input type="checkbox" @bind="Save.Vibration" @bind:after="Changed"></label>
+</PanelFrame>
+
+@code {
+    [Parameter, EditorRequired] public SaveData Save { get; set; } = null!;
+    [Parameter] public EventCallback OnClose { get; set; }
+    [Parameter] public EventCallback OnChanged { get; set; }
+
+    private Task Changed() => OnChanged.InvokeAsync();
+}

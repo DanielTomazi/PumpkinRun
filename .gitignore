@@ -1,0 +1,19 @@
+# .NET
+bin/
+obj/
+output/
+*.user
+
+# Vercel
+.vercel/
+.dotnet/
+
+# Editores e sistema
+.vs/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Dependências antigas
+node_modules/

@@ -1,0 +1,17 @@
+<PanelFrame Title="Missões" OnClose="OnClose">
+    <p>Cada missão concluída rende doces e dá lugar a outra. A cada três, elas ficam mais difíceis e pagam mais.</p>
+    @foreach (var mission in Save.Missions)
+    {
+        <div class="mission">
+            <div><span>@mission.Description</span><b>+@mission.Reward doces</b></div>
+            <div class="bar"><span style="width:@(mission.Progress * 100 / mission.Target)%"></span></div>
+            <small>@mission.Progress de @mission.Target</small>
+        </div>
+    }
+    <p>Missões concluídas: @Save.MissionsCompleted</p>
+</PanelFrame>
+
+@code {
+    [Parameter, EditorRequired] public SaveData Save { get; set; } = null!;
+    [Parameter] public EventCallback OnClose { get; set; }
+}

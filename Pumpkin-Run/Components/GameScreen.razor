@@ -1,0 +1,173 @@
+@using System.Globalization
+@using System.Runtime.Versioning
+@attribute [SupportedOSPlatform("browser")]
+
+@if (!_ready)
+{
+    <div class="loading"><p>Acordando a abóbora...</p></div>
+    return;
+}
+
+@switch (_engine.Phase)
+{
+    case Phase.Menu:
+        <MainMenu Engine="_engine" Ground="@GroundCss" OnPlay="Play" OnOpen="OpenPanel" OnFullscreen="() => Browser.GoFullscreen(true)" />
+        break;
+    case Phase.GameOver:
+        <GameOver Engine="_engine" OnRetry="Play" OnMenu="_engine.GoToMenu" OnRevive="Revive" OnShop="() => OpenPanel(Panel.Shop)" OnNameChanged="Persist" />
+        break;
+    default:
+        <Hud Engine="_engine" />
+        break;
+}
+
+@if (_engine.Phase == Phase.Paused)
+{
+    <div class="overlay dim">
+        <div class="panel small">
+            <h2>Jogo pausado</h2>
+            <p>@((int)_engine.Meters) metros até aqui.</p>
+            <div class="row" style="margin-top:14px">
+                <button class="btn primary" @onclick="_engine.Resume">Continuar</button>
+                <button class="btn" @onclick="() => OpenPanel(Panel.Settings)">Ajustes</button>
+                <button class="btn" @onclick="_engine.GoToMenu">Encerrar corrida</button>
+            </div>
+        </div>
+    </div>
+}
+
+@switch (_panel)
+{
+    case Panel.Shop:
+        <ShopPanel Save="_save" OnClose="ClosePanel" OnBought="Bought" />
+        break;
+    case Panel.Missions:
+        <MissionsPanel Save="_save" OnClose="ClosePanel" />
+        break;
+    case Panel.Records:
+        <RecordsPanel Save="_save" OnClose="ClosePanel" />
+        break;
+    case Panel.Settings:
+        <SettingsPanel Save="_save" OnClose="ClosePanel" OnChanged="ApplySettings" />
+        break;
+    case Panel.Help:
+        <HelpPanel OnClose="ClosePanel" />
+        break;
+}
+
+@code {
+    private readonly DrawList _draw = new();
+    private SaveData _save = new();
+    private GameEngine _engine = null!;
+    private Panel _panel = Panel.None;
+    private string _loadedSkin = "";
+    private double _refresh;
+    private bool _ready;
+
+    private string GroundCss => string.Create(CultureInfo.InvariantCulture,
+        $"--ground:{(_engine.ViewHeight - _engine.GroundY) / _engine.ViewHeight * 100:0.#}vh");
+
+    protected override async Task OnInitializedAsync()
+    {
+        await Browser.LoadAsync();
+        _save = SaveData.FromJson(Browser.Load(SaveData.Key));
+        _engine = new GameEngine(_save);
+        _engine.Sound += SoundPlayer.Play;
+        _engine.Rumble += ms => { if (_save.Vibration) Browser.Vibrate(ms); };
+        _engine.PhaseChanged += OnPhaseChanged;
+
+        await Task.WhenAll([LoadSkinAsync(), .. SpriteCatalog.World.Select(LoadSpriteAsync)]);
+        ApplySettings();
+        Browser.SetMusic("menu");
+        _ready = true;
+        Browser.Start(OnFrame, OnInput);
+    }
+
+    private static Task LoadSpriteAsync(SpriteInfo s) =>
+        Browser.LoadSpriteAsync((int)s.Id, "assets/img/" + s.File, s.Frames, s.Hue, s.Saturation, s.Brightness);
+
+    private async Task LoadSkinAsync()
+    {
+        if (_loadedSkin == _save.Skin) return;
+        _loadedSkin = _save.Skin;
+        await Task.WhenAll(SpriteCatalog.Player(Shop.FindSkin(_save.Skin)).Select(LoadSpriteAsync));
+    }
+
+    private void OnFrame(double dt, double width, double height)
+    {
+        var ground = _engine.GroundY / _engine.ViewHeight;
+        _engine.Resize(width, height);
+        // Ao girar ou redimensionar, os personagens do menu acompanham a linha do chão.
+        if (_engine.Phase == Phase.Menu && Math.Abs(ground - _engine.GroundY / _engine.ViewHeight) > .001) StateHasChanged();
+        _engine.Update(dt);
+        _engine.Render(_draw);
+        Browser.Draw(_draw.Commands, _draw.Labels);
+
+        // A interface em HTML não precisa de 60 atualizações por segundo.
+        _refresh += dt;
+        if (_refresh < .1 || _engine.Phase is Phase.Menu or Phase.Paused or Phase.GameOver) return;
+        _refresh = 0;
+        StateHasChanged();
+    }
+
+    private void OnInput(string action, bool down)
+    {
+        if (action == "mute" && down)
+        {
+            _save.Muted = !_save.Muted;
+            ApplySettings();
+        }
+        else if (_panel != Panel.None)
+        {
+            if (action == "pause" && down) ClosePanel();
+        }
+        else if (action == "confirm" && down && _engine.Phase is Phase.Menu or Phase.GameOver) Play();
+        else _engine.Input(action, down);
+        StateHasChanged();
+    }
+
+    private void OnPhaseChanged()
+    {
+        switch (_engine.Phase)
+        {
+            case Phase.Menu:
+                Browser.SetMusic("menu");
+                Persist();
+                break;
+            case Phase.Countdown:
+                Browser.SetMusic("game");
+                break;
+            case Phase.Paused or Phase.GameOver:
+                Persist();
+                break;
+        }
+        StateHasChanged();
+    }
+
+    private void Play()
+    {
+        if (Browser.IsTouch()) Browser.GoFullscreen(false);
+        _engine.StartRun();
+    }
+
+    private void Revive() => _engine.Revive();
+
+    private void OpenPanel(Panel panel) => _panel = panel;
+
+    private void ClosePanel() => _panel = Panel.None;
+
+    private async Task Bought()
+    {
+        SoundPlayer.Play(Sfx.Buy);
+        Persist();
+        await LoadSkinAsync();
+    }
+
+    private void ApplySettings()
+    {
+        Browser.SetVolume(_save.Muted ? 0 : _save.MusicVolume, _save.Muted ? 0 : _save.EffectsVolume);
+        Persist();
+    }
+
+    private void Persist() => Browser.Save(SaveData.Key, _save.ToJson());
+}

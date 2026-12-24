@@ -1,0 +1,26 @@
+<PanelFrame Title="Como jogar" OnClose="OnClose">
+    <h3>Controles</h3>
+    <div class="help">
+        <kbd>Espaço, W, ↑</kbd><span>Pular. No celular, toque na tela. No ar, aperte de novo para o pulo duplo.</span>
+        <kbd>S, ↓</kbd><span>Escorregar. No celular, deslize para baixo ou use o botão. No ar, cai mais rápido.</span>
+        <kbd>X, F, →</kbd><span>Atirar sementes.</span>
+        <kbd>E, Shift</kbd><span>Soltar a Fúria quando a barra encher.</span>
+        <kbd>P, Esc</kbd><span>Pausar. A tecla M liga e desliga o som.</span>
+    </div>
+    <h3>Itens</h3>
+    <div class="help">
+        <img src="assets/img/candy.svg" alt=""><span>Doces enchem a Fúria e pagam a loja.</span>
+        <img src="assets/img/seeds.svg" alt=""><span>Mais 5 sementes.</span>
+        <img src="assets/img/shield.svg" alt=""><span>Escudo: absorve um golpe.</span>
+        <img src="assets/img/magnet.svg" alt=""><span>Ímã: atrai os doces próximos.</span>
+        <img src="assets/img/double.svg" alt=""><span>Dobro de pontos e de doces.</span>
+        <img src="assets/img/slow.svg" alt=""><span>Câmera lenta, mas só para os inimigos.</span>
+        <img src="assets/img/heart.svg" alt=""><span>Recupera uma vida.</span>
+    </div>
+    <h3>Dicas</h3>
+    <p>Pise em caçadores, ninjas e morcegos para derrotá-los. Fantasmas só caem com sementes, e lápides só com a Fúria. Derrotas seguidas formam combos que multiplicam os pontos em até 5 vezes.</p>
+</PanelFrame>
+
+@code {
+    [Parameter] public EventCallback OnClose { get; set; }
+}

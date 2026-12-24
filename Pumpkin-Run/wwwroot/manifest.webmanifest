@@ -1,0 +1,11 @@
+{
+  "name": "Pumpkin Run",
+  "short_name": "Pumpkin Run",
+  "description": "Endless runner 2D em C# com Blazor WebAssembly.",
+  "lang": "pt-BR",
+  "start_url": "/",
+  "display": "fullscreen",
+  "background_color": "#17111f",
+  "theme_color": "#17111f",
+  "icons": [{ "src": "assets/img/icon.png", "sizes": "441x446", "type": "image/png" }]
+}

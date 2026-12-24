@@ -1,0 +1,97 @@
+@inject HttpClient Http
+
+<div class="overlay dim">
+    <section class="panel small" role="dialog" aria-label="Fim de jogo">
+        <h2>Pumpkin foi capturado!</h2>
+        <div class="final">@((int)Engine.Score) pontos</div>
+        @if (Engine.NewRecord)
+        {
+            <span class="badge">Novo recorde de pontos!</span>
+        }
+        else
+        {
+            <p>Seu recorde: @Engine.Save.BestScore pontos</p>
+        }
+        @if (Engine.NewDistanceRecord)
+        {
+            <span class="badge">Nova maior distância!</span>
+        }
+
+        <div class="stats">
+            <div>@((int)Engine.Meters)<small>metros</small></div>
+            <div>@Engine.CandiesCollected<small>doces</small></div>
+            <div>@Engine.Kills<small>derrotados</small></div>
+            <div>@Engine.BestCombo<small>maior combo</small></div>
+        </div>
+
+        <div class="row">
+            <button class="btn primary" @onclick="OnRetry">Jogar de novo</button>
+            @if (Engine.CanRevive)
+            {
+                <button class="btn" disabled="@(Engine.Save.Candies < GameEngine.ReviveCost)" @onclick="OnRevive">Reviver (@GameEngine.ReviveCost doces)</button>
+            }
+            <button class="btn" @onclick="OnShop">Loja</button>
+            <button class="btn" @onclick="OnMenu">Menu</button>
+        </div>
+
+        @if (Engine.NewDistanceRecord)
+        {
+            <h3>Compartilhar no ranking online</h3>
+            @if (_message == "" || _failed)
+            {
+                <EditForm Model="Engine.Save" OnSubmit="SubmitAsync" class="row">
+                    <input class="text-input" maxlength="20" placeholder="Seu nome" aria-label="Seu nome" @bind="Engine.Save.PlayerName">
+                    <button class="btn" type="submit" disabled="@_sending">@(_sending ? "Enviando..." : "Enviar")</button>
+                </EditForm>
+            }
+            <p role="status">@_message
+                @if (_message != "" && !_failed)
+                {
+                    <a href="https://site-endless-run-game.vercel.app/" target="_blank" rel="noopener">Ver ranking</a>
+                }
+            </p>
+        }
+    </section>
+</div>
+
+@code {
+    private const string RankingApi = "https://pumpkin-api.vercel.app/ranking";
+
+    [Parameter, EditorRequired] public GameEngine Engine { get; set; } = null!;
+    [Parameter] public EventCallback OnRetry { get; set; }
+    [Parameter] public EventCallback OnRevive { get; set; }
+    [Parameter] public EventCallback OnMenu { get; set; }
+    [Parameter] public EventCallback OnShop { get; set; }
+    [Parameter] public EventCallback OnNameChanged { get; set; }
+
+    private string _message = "";
+    private bool _sending;
+    private bool _failed;
+
+    private async Task SubmitAsync()
+    {
+        var name = Engine.Save.PlayerName.Trim();
+        if (name == "")
+        {
+            (_failed, _message) = (true, "Digite seu nome primeiro.");
+            return;
+        }
+
+        _sending = true;
+        await OnNameChanged.InvokeAsync();
+        try
+        {
+            using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(10));
+            var json = System.Text.Json.JsonSerializer.Serialize(new RankingEntry(name, Engine.Save.BestMeters), SaveJson.Default.RankingEntry);
+            using var content = new StringContent(json, System.Text.Encoding.UTF8, "application/json");
+            using var response = await Http.PostAsync(RankingApi, content, timeout.Token);
+            _failed = !response.IsSuccessStatusCode;
+        }
+        catch (Exception e) when (e is HttpRequestException or OperationCanceledException)
+        {
+            _failed = true;
+        }
+        _message = _failed ? "O ranking online está fora do ar. Seu recorde continua salvo neste aparelho." : "Pontuação cadastrada!";
+        _sending = false;
+    }
+}

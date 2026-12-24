@@ -1,0 +1,85 @@
+<div class="hud">
+    <div class="hud-left">
+        <div class="score">@((int)Engine.Score)</div>
+        <div class="counter">@((int)Engine.Meters) m</div>
+        <div class="hearts" aria-label="@Engine.Lives vidas">
+            @for (var i = 0; i < Engine.MaxLives; i++)
+            {
+                <img src="assets/img/heart.svg" alt="" class="@(i < Engine.Lives ? "" : "lost")">
+            }
+        </div>
+        <div class="rage"><span style="width:@((int)RagePercent)%"></span></div>
+        <div class="rage-label @(RageReady ? "ready" : "")">@RageText</div>
+    </div>
+
+    <div class="hud-right">
+        <button class="icon-btn" aria-label="Pausar" @onclick="Engine.Pause"><span class="pause-icon"></span></button>
+        <div class="counter">@Engine.CandiesCollected <img src="assets/img/candy.svg" alt="doces"></div>
+        <div class="counter">@Engine.Ammo <img src="assets/img/seeds.svg" alt="sementes"></div>
+        <div class="powers">
+            @foreach (var (power, icon) in Icons)
+            {
+                if (!Engine.Has(power)) continue;
+                <div class="power">
+                    <img src="assets/img/@(icon).svg" alt="@power">
+                    @if (power != Power.Shield)
+                    {
+                        <div class="bar"><span style="width:@((int)(Engine.PowerTime[(int)power] / Engine.PowerDuration * 100))%"></span></div>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+
+    @if (Engine.Combo > 1)
+    {
+        <div class="combo">Combo @Engine.Combo @(Engine.Multiplier > 1 ? $"(pontos x{Engine.Multiplier})" : "")</div>
+    }
+
+    @if (Engine.Boss is { } boss)
+    {
+        <div class="boss">
+            @Engine.BossName
+            <div class="bar"><span style="width:@(boss.Hp * 100 / boss.MaxHp)%"></span></div>
+        </div>
+    }
+
+    @if (Engine.Phase == Phase.Countdown)
+    {
+        <div class="overlay">
+            <div class="count">@(Engine.CountdownNumber > 0 ? Engine.CountdownNumber : "VAI!")</div>
+        </div>
+    }
+    else if (Engine.Banner != "" && Engine.Phase == Phase.Playing)
+    {
+        <div class="banner" @key="Engine.Banner">@Engine.Banner <small>@Engine.BannerDetail</small></div>
+    }
+
+    <div class="touch l">
+        <button class="pad" @onpointerdown='() => Press("slide")' @onpointerup='() => Release("slide")'
+                @onpointercancel='() => Release("slide")' @onpointerleave='() => Release("slide")'>
+            <img src="assets/img/player-slide.png" alt="">Slide
+        </button>
+    </div>
+    <div class="touch r">
+        @if (RageReady)
+        {
+            <button class="pad hot" @onpointerdown='() => Press("rage")'><img src="assets/img/icon.png" alt="">Fúria</button>
+        }
+        <button class="pad" @onpointerdown='() => Press("shoot")'><img src="assets/img/seed.svg" alt="">Atirar</button>
+    </div>
+</div>
+
+@code {
+    private static readonly (Power, string)[] Icons =
+        [(Power.Shield, "shield"), (Power.Magnet, "magnet"), (Power.Double, "double"), (Power.Slow, "slow")];
+
+    [Parameter, EditorRequired] public GameEngine Engine { get; set; } = null!;
+
+    private bool RageReady => Engine.RageMeter >= 100 && !Engine.Raging;
+    private double RagePercent => Engine.Raging ? Engine.RageTime / Engine.RageDuration * 100 : Engine.RageMeter;
+    private string RageText => Engine.Raging ? "FÚRIA!" : RageReady ? "Fúria pronta (E)" : "Fúria";
+
+    private void Press(string action) => Engine.Input(action, true);
+    private void Release(string action) => Engine.Input(action, false);
+}

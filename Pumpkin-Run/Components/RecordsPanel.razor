@@ -1,0 +1,30 @@
+<PanelFrame Title="Recordes" OnClose="OnClose">
+    <div class="stats">
+        <div>@Save.BestScore<small>melhor pontuação</small></div>
+        <div>@Save.BestMeters<small>maior distância (m)</small></div>
+        <div>@Save.TotalRuns<small>corridas</small></div>
+        <div>@Save.BossesDefeated<small>chefões vencidos</small></div>
+    </div>
+    @if (Save.Records.Count == 0)
+    {
+        <p>Nenhuma corrida registrada ainda. A primeira já entra na lista.</p>
+    }
+    else
+    {
+        <table class="table">
+            <thead><tr><th>#</th><th>Pontos</th><th>Metros</th><th>Modo</th><th>Data</th></tr></thead>
+            <tbody>
+                @for (var i = 0; i < Save.Records.Count; i++)
+                {
+                    var r = Save.Records[i];
+                    <tr><td>@(i + 1)</td><td>@r.Score</td><td>@r.Meters</td><td>@(r.Difficulty == Difficulty.Facil ? "Fácil" : r.Difficulty.ToString())</td><td>@r.Date</td></tr>
+                }
+            </tbody>
+        </table>
+    }
+</PanelFrame>
+
+@code {
+    [Parameter, EditorRequired] public SaveData Save { get; set; } = null!;
+    [Parameter] public EventCallback OnClose { get; set; }
+}

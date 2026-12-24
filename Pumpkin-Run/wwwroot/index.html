@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="description" content="Pumpkin Run: endless runner 2D com chefões, poderes, missões e loja, feito em C# com Blazor WebAssembly.">
+    <meta name="theme-color" content="#17111f">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Pumpkin Run</title>
+    <base href="/">
+    <link rel="preload" id="webassembly">
+    <link rel="icon" href="assets/img/icon.png">
+    <link rel="apple-touch-icon" href="assets/img/icon.png">
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Acme&display=swap">
+    <link rel="stylesheet" href="css/app.css">
+    <script type="importmap"></script>
+</head>
+
+<body>
+    <canvas id="game" aria-label="Área do jogo Pumpkin Run"></canvas>
+
+    <div id="app">
+        <div class="loading">
+            <img src="assets/img/icon.png" alt="" width="96">
+            <p>Acordando a abóbora...</p>
+            <div class="loading-bar"><span></span></div>
+        </div>
+    </div>
+
+    <div id="blazor-error-ui">
+        Algo deu errado. <a href="." class="reload">Recarregar o jogo</a>
+    </div>
+
+    <script src="_framework/blazor.webassembly#[.{fingerprint}].js"></script>
+</body>
+
+</html>

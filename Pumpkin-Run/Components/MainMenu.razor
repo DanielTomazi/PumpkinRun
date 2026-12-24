@@ -1,0 +1,43 @@
+<main class="overlay menu" style="@Ground">
+    <div class="menu-top">
+        <Wallet Amount="Engine.Save.Candies" />
+        <button class="btn" @onclick="OnFullscreen">Tela cheia</button>
+    </div>
+
+    <div class="menu-center">
+        <h1 class="logo">PUMPKIN RUN</h1>
+        <a class="credits" href="https://www.linkedin.com/in/daniel-tomazi/" target="_blank" rel="noopener">Desenvolvido por: Daniel Tomazi</a>
+        <button class="play" aria-label="Jogar" @onclick="OnPlay"></button>
+        <div class="row" role="group" aria-label="Dificuldade">
+            @foreach (var (level, name) in Levels)
+            {
+                <button class="btn @(Engine.Save.Difficulty == level ? "selected" : "")" aria-pressed="@(Engine.Save.Difficulty == level ? "true" : "false")"
+                        @onclick="() => Engine.Save.Difficulty = level">@name</button>
+            }
+        </div>
+    </div>
+
+    <nav class="menu-nav">
+        <button class="btn" @onclick="() => OnOpen.InvokeAsync(Panel.Shop)">Loja</button>
+        <button class="btn" @onclick="() => OnOpen.InvokeAsync(Panel.Missions)">Missões</button>
+        <button class="btn" @onclick="() => OnOpen.InvokeAsync(Panel.Records)">Recordes</button>
+        <button class="btn" @onclick="() => OnOpen.InvokeAsync(Panel.Help)">Como jogar</button>
+        <button class="btn" @onclick="() => OnOpen.InvokeAsync(Panel.Settings)">Ajustes</button>
+    </nav>
+
+    <div class="cast" aria-hidden="true">
+        <img src="assets/img/player-idle.png" alt="" style="filter:@Shop.FindSkin(Engine.Save.Skin).CssFilter">
+        <img src="assets/img/hunter-idle.png" alt="">
+    </div>
+</main>
+
+@code {
+    private static readonly (Difficulty, string)[] Levels =
+        [(Difficulty.Facil, "Fácil"), (Difficulty.Normal, "Normal"), (Difficulty.Pesadelo, "Pesadelo")];
+
+    [Parameter, EditorRequired] public GameEngine Engine { get; set; } = null!;
+    [Parameter] public string Ground { get; set; } = "";
+    [Parameter] public EventCallback OnPlay { get; set; }
+    [Parameter] public EventCallback OnFullscreen { get; set; }
+    [Parameter] public EventCallback<Panel> OnOpen { get; set; }
+}

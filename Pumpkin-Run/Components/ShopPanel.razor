@@ -1,0 +1,60 @@
+<PanelFrame Title="Loja" OnClose="OnClose">
+    <Extra><Wallet Amount="Save.Candies" /></Extra>
+    <ChildContent>
+        <h3>Melhorias permanentes</h3>
+        <div class="cards">
+            @foreach (var upgrade in Shop.Upgrades)
+            {
+                var level = Save.Level(upgrade.Id);
+                var maxed = level >= upgrade.Prices.Length;
+                <div class="card">
+                    <span>@upgrade.Name</span>
+                    <small>@upgrade.Description</small>
+                    <div class="pips" aria-label="Nível @level de @upgrade.Prices.Length">
+                        @for (var i = 0; i < upgrade.Prices.Length; i++)
+                        {
+                            <i class="@(i < level ? "on" : "")"></i>
+                        }
+                    </div>
+                    <button class="btn" disabled="@(maxed || Save.Candies < upgrade.Prices[level])" @onclick="() => Buy(upgrade)">
+                        @(maxed ? "Nível máximo" : $"{upgrade.Prices[level]} doces")
+                    </button>
+                </div>
+            }
+        </div>
+
+        <h3>Visuais</h3>
+        <div class="cards">
+            @foreach (var skin in Shop.Skins)
+            {
+                var owned = Save.OwnedSkins.Contains(skin.Id);
+                var active = Save.Skin == skin.Id;
+                <div class="card skin @(active ? "active" : "")">
+                    <img src="assets/img/player-idle.png" alt="" style="filter:@skin.CssFilter">
+                    <span>@skin.Name</span>
+                    <button class="btn" disabled="@(active || !owned && Save.Candies < skin.Price)" @onclick="() => Choose(skin)">
+                        @(active ? "Em uso" : owned ? "Usar" : $"{skin.Price} doces")
+                    </button>
+                </div>
+            }
+        </div>
+    </ChildContent>
+</PanelFrame>
+
+@code {
+    [Parameter, EditorRequired] public SaveData Save { get; set; } = null!;
+    [Parameter] public EventCallback OnClose { get; set; }
+    [Parameter] public EventCallback OnBought { get; set; }
+
+    private async Task Buy(Upgrade upgrade)
+    {
+        if (Save.TryBuy(upgrade)) await OnBought.InvokeAsync();
+    }
+
+    private async Task Choose(Skin skin)
+    {
+        if (!Save.OwnedSkins.Contains(skin.Id) && !Save.TryBuy(skin)) return;
+        Save.Skin = skin.Id;
+        await OnBought.InvokeAsync();
+    }
+}
